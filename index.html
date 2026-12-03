@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CleanCourt LPU | UMS Integrated Campus Cleanliness System</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --green: #22c55e;
+      --red: #ef4444;
+      --gold: #eab308;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header { background: #020617; border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .brand { font-weight: 800; font-size: 1.15rem; color: var(--accent); }
+    .brand span { color: var(--text); font-weight: 500; font-size: 0.9rem; }
+    .container { max-width: 1050px; margin: 20px auto; padding: 0 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn { background: #0f172a; color: var(--muted); border: 1px solid var(--border); padding: 9px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    input, select { width: 100%; padding: 10px 12px; margin: 6px 0 14px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 0.95rem; }
+    button.primary { background: var(--accent); color: #fff; border: none; padding: 11px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; }
+    button.green-btn { background: var(--green); color: #052e16; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    button.red-btn { background: var(--red); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .stat-box { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .stat-val { font-size: 1.5rem; font-weight: 800; margin-top: 4px; }
+    .badge-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+    .status-GREEN { background: rgba(34,197,94,0.18); color: var(--green); border: 1px solid var(--green); }
+    .status-RED { background: rgba(239,68,68,0.18); color: var(--red); border: 1px solid var(--red); }
+    .alert { padding: 12px; border-radius: 8px; margin-bottom: 14px; font-weight: 600; display: none; }
+    .alert.ok { background: rgba(34,197,94,0.2); border: 1px solid var(--green); color: #bbf7d0; display: block; }
+    .alert.err { background: rgba(239,68,68,0.2); border: 1px solid var(--red); color: #fecaca; display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .hidden { display: none !important; }
+    .report-img { max-width: 180px; border-radius: 8px; border: 1px solid var(--border); margin-top: 8px; }
+    .demo-hint { font-size: 0.82rem; color: var(--muted); background: #0f172a; padding: 10px; border-radius: 8px; border: 1px dashed var(--border); margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">CleanCourt LPU <span>| UMS-Linked Food Court Accountability</span></div>
+    <div id="userBar" class="hidden">
+      <span id="loggedUserLabel" style="margin-right:12px;font-weight:600;"></span>
+      <button class="tab-btn" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="globalAlert" class="alert"></div>
+
+    <div id="authSection" class="card" style="max-width:480px;margin:24px auto;">
+      <div class="tabs">
+        <button id="tabStudentLogin" class="tab-btn active" onclick="switchLoginRole('student')">Student UMS Login</button>
+        <button id="tabAdminLogin" class="tab-btn" onclick="switchLoginRole('admin')">Administration UMS Login</button>
+      </div>
+      <h2 id="loginTitle" style="margin-top:0;">LPU Student UMS Sign In</h2>
+      <label id="idLabel">University Registration Number</label>
+      <input type="text" id="loginUserId" placeholder="e.g., 12515738" />
+      <label>UMS Password</label>
+      <input type="password" id="loginPassword" placeholder="Enter UMS Password" />
+      <button class="primary" onclick="handleLogin()">Connect with UMS & Sign In</button>
+
+      <div class="demo-hint">
+        <strong>Synced UMS Test Credentials:</strong><br/>
+        • Student: <code>12515738</code> / <code>Lpu@12515</code> (Ansh Mehta)<br/>
+        • Block 34 Supervisor: <code>EMP3401</code> / <code>Admin@34</code><br/>
+        • Chief Admin: <code>EMP0001</code> / <code>Admin@00</code>
+      </div>
+    </div>
+
+    <div id="mainNav" class="tabs hidden">
+      <button id="navWorkspace" class="tab-btn active" onclick="showView('workspace')">My Portal</button>
+      <button id="navBins" class="tab-btn" onclick="showView('bins')">Live Block Bin Status</button>
+      <button id="navLeaderboard" class="tab-btn" onclick="showView('leaderboard')">Weekly & Semester Leaderboard</button>
+    </div>
+
+    <div id="studentWorkspace" class="hidden">
+      <div class="grid" id="studentStatsGrid"></div>
+
+      <div class="card" style="margin-top:16px;">
+        <h3 style="margin-top:0;">Scan QR / Enter 4-Digit Bin or Table Code</h3>
+        <p style="color:var(--muted);font-size:0.9rem;margin-top:0;">
+          Overflowing Dustbin = <strong>+10 Verified Pts</strong> | Dirty Table/Floor = <strong>+5 Verified Pts</strong> | 4+ Multi-Zone/Bin Spots Today = <strong>+25 Combo Bonus</strong>
+        </p>
+        <label>4-Digit Code Below Sticker QR (e.g., 3401, 3402, 3403, 3411, 3601)</label>
+        <input type="text" id="assetCodeInput" maxlength="4" placeholder="Enter 4-digit code" />
+        <label>Live Camera Photo Proof (Gallery Uploads Blocked)</label>
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" />
+        <button class="primary" onclick="submitStudentReport()">Submit Live Cleanliness Report</button>
+      </div>
+    </div>
+
+    <div id="adminWorkspace" class="hidden">
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h3 style="margin:0;">University Maintenance & Keeper Verification Desk</h3>
+          <p style="margin:4px 0 0;color:var(--muted);font-size:0.88rem;">
+            Check keeper's physical sheet (<code>Bin No. + ✓</code>) before tapping Verify & Mark Green.
+          </p>
+        </div>
+        <button class="green-btn" onclick="triggerWeeklyReset()">Run Sunday Weekly Badge & 3-to-1 Craft</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Active Red Alerts & Pending Student Uploads</h3>
+        <div id="pendingReportsList"></div>
+      </div>
+    </div>
+
+    <div id="binsView" class="card hidden">
+      <h3 style="margin-top:0;">Real-Time Food Court Dustbin & Table Status</h3>
+      <div id="assetsGrid" class="grid"></div>
+    </div>
+
+    <div id="leaderboardView" class="card hidden">
+      <h3 style="margin-top:0;">Campus Leaderboard & Badge Standings</h3>
+      <p style="color:var(--muted);font-size:0.88rem;margin-top:0;">
+        Weekly Top 10: #1 💎 Diamond | #2 🥇 Gold | #3 🥈 Silver | #4–10 🥉 Bronze &nbsp;•&nbsp; Crafting: 3🥉→1🥈 | 3🥈→1🥇 | 3🥇→1💎
+      </p>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>UMS Reg. No.</th>
+              <th>Student Name</th>
+              <th>Weekly Pts</th>
+              <th>Verified Pts</th>
+              <th>Badges</th>
+              <th>Council Weight</th>
+              <th>Reward Status</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://2wc3wcytwt6leohhdrrgrlzdme0xziux.lambda-url.ap-southeast-2.on.aws/ ".trim();
+
+    let currentRole = "student";
+    let currentUser = null;
+    let appState = { assets: [], reports: [], leaderboard: [] };
+
+    function showAlert(msg, isError = false) {
+      const el = document.getElementById("globalAlert");
+      el.textContent = msg;
+      el.className = "alert " + (isError ? "err" : "ok");
+      setTimeout(() => { el.className = "alert"; }, 7000);
+    }
+
+    async function callApi(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Request failed");
+      return data;
+    }
+
+    function switchLoginRole(role) {
+      currentRole = role;
+      document.getElementById("tabStudentLogin").classList.toggle("active", role === "student");
+      document.getElementById("tabAdminLogin").classList.toggle("active", role === "admin");
+      document.getElementById("loginTitle").textContent = role === "student" ? "LPU Student UMS Sign In" : "LPU Administration UMS Sign In";
+      document.getElementById("idLabel").textContent = role === "student" ? "University Registration Number" : "University Staff / Supervisor ID";
+      document.getElementById("loginUserId").placeholder = role === "student" ? "e.g., 12515738" : "e.g., EMP3401";
+    }
+
+    async function handleLogin() {
+      try {
+        const user_id = document.getElementById("loginUserId").value;
+        const password = document.getElementById("loginPassword").value;
+        const data = await callApi({ action: "login", user_id, password, role: currentRole });
+        currentUser = data.user;
+        document.getElementById("authSection").classList.add("hidden");
+        document.getElementById("userBar").classList.remove("hidden");
+        document.getElementById("mainNav").classList.remove("hidden");
+        document.getElementById("loggedUserLabel").textContent = `${currentUser.name} (${currentUser.user_id})`;
+        await refreshState();
+        showView("workspace");
+        showAlert(`Connected to LPU UMS! Welcome, ${currentUser.name}.`);
+      } catch (err) {
+        showAlert(err.message, true);
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById("authSection").classList.remove("hidden");
+      document.getElementById("userBar").classList.add("hidden");
+      document.getElementById("mainNav").classList.add("hidden");
+      document.getElementById("studentWorkspace").classList.add("hidden");
+      document.getElementById("adminWorkspace").classList.add("hidden");
+      document.getElementById("binsView").classList.add("hidden");
+      document.getElementById("leaderboardView").classList.add("hidden");
+    }
+
+    function showView(view) {
+      document.getElementById("navWorkspace").classList.toggle("active", view === "workspace");
+      document.getElementById("navBins").classList.toggle("active", view === "bins");
+      document.getElementById("navLeaderboard").classList.toggle("active", view === "leaderboard");
+
+      document.getElementById("studentWorkspace").classList.add("hidden");
+      document.getElementById("adminWorkspace").classList.add("hidden");
+      document.getElementById("binsView").classList.add("hidden");
+      document.getElementById("leaderboardView").classList.add("hidden");
+
+      if (view === "workspace") {
+        if (currentUser.role === "student") document.getElementById("studentWorkspace").classList.remove("hidden");
+        else document.getElementById("adminWorkspace").classList.remove("hidden");
+      } else if (view === "bins") {
+        document.getElementById("binsView").classList.remove("hidden");
+      } else if (view === "leaderboard") {
+        document.getElementById("leaderboardView").classList.remove("hidden");
+      }
+    }
+
+    async function refreshState() {
+      appState = await callApi({ action: "get_state" });
+      if (currentUser && currentUser.role === "student") {
+        const fresh = appState.leaderboard.find(s => s.user_id === currentUser.user_id);
+        if (fresh) currentUser = { ...currentUser, ...fresh };
+        renderStudentStats();
+      } else if (currentUser && currentUser.role === "admin") {
+        renderAdminReports();
+      }
+      renderAssets();
+      renderLeaderboard();
+    }
+
+    function renderStudentStats() {
+      const u = currentUser;
+      const statusText = u.semester_disqualified
+        ? "SEMESTER BANNED (4+ Strikes)"
+        : u.weekly_disqualified
+          ? "Weekly Reward DQ (Strike Active)"
+          : (u.verified_points >= 500 ? "Certificate + Attendance Eligible" : "Active & Eligible");
+
+      document.getElementById("studentStatsGrid").innerHTML = `
+        <div class="stat-box">
+          <div style="color:var(--muted);font-size:0.85rem;">Verified / Weekly Points</div>
+          <div class="stat-val" style="color:var(--green);">${u.verified_points} <span style="font-size:0.9rem;color:var(--muted);">(${u.weekly_points} wk)</span></div>
+          <div style="font-size:0.82rem;color:var(--gold);margin-top:4px;">Pending Verification: ${u.pending_points} pts</div>
+        </div>
+        <div class="stat-box">
+          <div style="color:var(--muted);font-size:0.85rem;">Crafted Badge Inventory</div>
+          <div class="stat-val">💎 ${u.diamond} &nbsp;🥇 ${u.gold} &nbsp;🥈 ${u.silver} &nbsp;🥉 ${u.bronze}</div>
+          <div style="font-size:0.82rem;color:var(--muted);margin-top:4px;">3🥉→1🥈 | 3🥈→1🥇 | 3🥇→1💎</div>
+        </div>
+        <div class="stat-box">
+          <div style="color:var(--muted);font-size:0.85rem;">Anti-Cheat & Reward Standing</div>
+          <div class="stat-val" style="font-size:1.05rem;color:${u.penalties > 0 ? 'var(--red)' : 'var(--green)'};">${statusText}</div>
+          <div style="font-size:0.82rem;color:var(--muted);margin-top:4px;">Penalty Strikes: ${u.penalties} / 4</div>
+        </div>
+      `;
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const scale = Math.min(1, 360 / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.55));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function submitStudentReport() {
+      try {
+        const asset_id = document.getElementById("assetCodeInput").value.trim();
+        const fileInput = document.getElementById("cameraInput");
+        if (!asset_id || !fileInput.files[0]) {
+          return showAlert("Please enter the 4-digit code and capture a live photo.", true);
+        }
+        const photo = await compressImage(fileInput.files[0]);
+        const res = await callApi({
+          action: "submit_report",
+          user_id: currentUser.user_id,
+          asset_id,
+          photo
+        });
+        document.getElementById("assetCodeInput").value = "";
+        fileInput.value = "";
+        await refreshState();
+        showAlert(res.message);
+      } catch (err) {
+        showAlert(err.message, true);
+      }
+    }
+
+    function renderAdminReports() {
+      const container = document.getElementById("pendingReportsList");
+      const block = currentUser.assigned_block;
+      const pending = appState.reports.filter(r => r.status === "PENDING" && (block === "ALL" || r.block === block));
+
+      if (pending.length === 0) {
+        container.innerHTML = `<p style="color:var(--green);font-weight:600;">All bins and tables in Block ${block} are currently GREEN!</p>`;
+        return;
+      }
+
+      container.innerHTML = pending.map(r => {
+        const minsAgo = Math.max(1, Math.floor((Date.now() / 1000 - r.created_at) / 60));
+        return `
+          <div class="stat-box" style="margin-bottom:12px;border-left:4px solid var(--red);">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <div>
+                <span class="badge-pill status-RED">RED ALERT • ${minsAgo} min ago</span>
+                <h4 style="margin:8px 0 4px;">Block ${r.block} — Bin/Code #${r.asset_id} (${r.asset_label})</h4>
+                <div style="font-size:0.88rem;color:var(--muted);">
+                  Assigned Worker: <strong>${r.keeper}</strong> | Reported by: <strong>${r.student_name} (${r.user_id})</strong> (+${r.points} pts)
+                </div>
+                <img src="${r.photo}" class="report-img" alt="Proof" />
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;justify-content:center;">
+                <button class="green-btn" onclick="processReport('${r.report_id}', 'VERIFY')">✅ Keeper Sheet Checked → Mark GREEN</button>
+                <button class="red-btn" onclick="processReport('${r.report_id}', 'REJECT')">❌ Fake/Staged → Reject (-20 Pts)</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function processReport(report_id, decision) {
+      try {
+        const res = await callApi({ action: "admin_action", report_id, decision });
+        await refreshState();
+        showAlert(res.message);
+      } catch (err) {
+        showAlert(err.message, true);
+      }
+    }
+
+    async function triggerWeeklyReset() {
+      try {
+        const res = await callApi({ action: "weekly_reset" });
+        await refreshState();
+        showAlert(res.message);
+      } catch (err) {
+        showAlert(err.message, true);
+      }
+    }
+
+    function renderAssets() {
+      document.getElementById("assetsGrid").innerHTML = appState.assets.map(a => `
+        <div class="stat-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:1.2rem;">#${a.asset_id}</strong>
+            <span class="badge-pill status-${a.status}">${a.status}</span>
+          </div>
+          <div style="margin-top:8px;font-weight:600;">${a.label}</div>
+          <div style="font-size:0.84rem;color:var(--muted);margin-top:4px;">Block ${a.block} • ${a.keeper}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderLeaderboard() {
+      document.getElementById("leaderboardBody").innerHTML = appState.leaderboard.map((s, i) => {
+        const tier = s.semester_disqualified
+          ? `<span style="color:var(--red);font-weight:700;">Semester Disqualified</span>`
+          : s.weekly_disqualified
+            ? `<span style="color:var(--gold);font-weight:700;">Weekly DQ (Strike ${s.penalties}/4)</span>`
+            : s.diamond > 0
+              ? `<span style="color:#38bdf8;font-weight:700;">Council Executive Lead</span>`
+              : s.gold > 0
+                ? `<span style="color:var(--gold);font-weight:700;">Council Block Lead</span>`
+                : `<span style="color:var(--green);">Eligible</span>`;
+
+        return `
+          <tr>
+            <td><strong>#${i + 1}</strong></td>
+            <td><code>${s.user_id}</code></td>
+            <td>${s.name}</td>
+            <td><strong>${s.weekly_points}</strong></td>
+            <td>${s.verified_points}</td>
+            <td>💎${s.diamond} 🥇${s.gold} 🥈${s.silver} 🥉${s.bronze}</td>
+            <td>${s.council_weight} pts</td>
+            <td>${tier}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+  </script>
+</body>
+</html>
